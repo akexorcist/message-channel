@@ -1,4 +1,4 @@
-package dev.akexorcist.messagechannel
+package dev.akexorcist.webmessage
 
 import android.annotation.SuppressLint
 import android.net.Uri
@@ -20,31 +20,30 @@ import androidx.webkit.WebMessageCompat
 import androidx.webkit.WebViewCompat
 import androidx.webkit.WebViewFeature
 
-private const val TAG = "MessageChannelWebView"
+private const val TAG = "WebMessageWebView"
 
-sealed interface MessageChannelErrorReason {
+sealed interface WebMessageErrorReason {
     data class UnavailableMessage(
         val source: Uri,
-    ) : MessageChannelErrorReason
+    ) : WebMessageErrorReason
 
     data class UnsupportedFeature(
         val feature: String
-    ) : MessageChannelErrorReason
+    ) : WebMessageErrorReason
 
-    data object UnavailableUrl : MessageChannelErrorReason
-    data object UnavailablePort1 : MessageChannelErrorReason
+    data object UnavailableUrl : WebMessageErrorReason
 }
 
 @SuppressLint("SetJavaScriptEnabled")
 @Composable
-fun MessageChannelWebView(
+fun WebMessageWebView(
     modifier: Modifier = Modifier,
-    state: MessageChannelState,
+    state: WebMessageState,
     configWebView: WebView.() -> Unit = {},
     allowedOriginRules: Set<String> = setOf("*"),
     jsObjectName: String = "android",
     onMessageReceived: (String) -> Unit,
-    onError: (MessageChannelErrorReason) -> Unit,
+    onError: (WebMessageErrorReason) -> Unit,
 ) {
     val context = LocalContext.current
     var currentUrl: String? by remember { mutableStateOf(null) }
@@ -57,18 +56,18 @@ fun MessageChannelWebView(
                 webView,
                 jsObjectName,
                 allowedOriginRules,
-            ) { view, message, sourceOrigin, isMainFrame, replyProxy ->
+            ) { _, message, sourceOrigin, _, _ ->
                 val data = message.data
                     ?: run {
                         Log.w(TAG, "Unavailable message")
-                        onError(MessageChannelErrorReason.UnavailableMessage(sourceOrigin))
+                        onError(WebMessageErrorReason.UnavailableMessage(sourceOrigin))
                         return@addWebMessageListener
                     }
                 onMessageReceived(data)
             }
         } else {
             Log.w(TAG, "WEB_MESSAGE_LISTENER is not supported")
-            onError(MessageChannelErrorReason.UnsupportedFeature(WebViewFeature.WEB_MESSAGE_LISTENER))
+            onError(WebMessageErrorReason.UnsupportedFeature(WebViewFeature.WEB_MESSAGE_LISTENER))
         }
 
 
@@ -88,26 +87,15 @@ fun MessageChannelWebView(
     LaunchedEffect(state.currentData.value) {
         val message = state.currentData.value?.message ?: return@LaunchedEffect
         val origin = currentUrl?.toUri() ?: run {
-            onError(MessageChannelErrorReason.UnavailableUrl)
+            onError(WebMessageErrorReason.UnavailableUrl)
             return@LaunchedEffect
         }
-        val ports = if (WebViewFeature.isFeatureSupported(WebViewFeature.CREATE_WEB_MESSAGE_CHANNEL)) {
-            WebViewCompat.createWebMessageChannel(webView)
-        } else {
-            Log.w(TAG, "CREATE_WEB_MESSAGE_CHANNEL is not supported")
-            onError(MessageChannelErrorReason.UnsupportedFeature(WebViewFeature.CREATE_WEB_MESSAGE_CHANNEL))
-            return@LaunchedEffect
-        }
-        val port1 = ports.getOrNull(0) ?: run {
-            onError(MessageChannelErrorReason.UnavailablePort1)
-            return@LaunchedEffect
-        }
-        val webMessage = WebMessageCompat(message, arrayOf(port1))
+        val webMessage = WebMessageCompat(message)
         if (WebViewFeature.isFeatureSupported(WebViewFeature.POST_WEB_MESSAGE)) {
             WebViewCompat.postWebMessage(webView, webMessage, origin)
         } else {
             Log.w(TAG, "POST_WEB_MESSAGE is not supported")
-            onError(MessageChannelErrorReason.UnsupportedFeature(WebViewFeature.POST_WEB_MESSAGE))
+            onError(WebMessageErrorReason.UnsupportedFeature(WebViewFeature.POST_WEB_MESSAGE))
             return@LaunchedEffect
         }
         state.clearMessage()

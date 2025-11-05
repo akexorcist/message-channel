@@ -1,4 +1,4 @@
-package dev.akexorcist.messagechannel
+package dev.akexorcist.webmessage
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
@@ -7,19 +7,19 @@ import androidx.compose.runtime.remember
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
-data class MessageChannelData(
+data class WebMessageData(
     val message: String,
 )
 
-class MessageChannelState {
+class WebMessageState {
     private val mutex = Mutex()
 
-    private val _currentData = mutableStateOf<MessageChannelData?>(null)
-    val currentData: State<MessageChannelData?> get() = _currentData
+    private val _currentData = mutableStateOf<WebMessageData?>(null)
+    val currentData: State<WebMessageData?> get() = _currentData
 
     suspend fun sendMessage(message: String) {
         mutex.withLock {
-            _currentData.value = MessageChannelData(message)
+            _currentData.value = WebMessageData(message)
         }
     }
 
@@ -29,6 +29,6 @@ class MessageChannelState {
 }
 
 @Composable
-fun rememberMessageChannelState(): MessageChannelState {
-    return remember { MessageChannelState() }
+fun rememberWebMessageState(): WebMessageState {
+    return remember { WebMessageState() }
 }

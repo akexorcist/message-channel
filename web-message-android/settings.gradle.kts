@@ -1,3 +1,5 @@
+@file:Suppress("UnstableApiUsage")
+
 pluginManagement {
     repositories {
         google {
@@ -19,5 +21,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "Message Channel"
+rootProject.name = "web-message-android"
 include(":app")
