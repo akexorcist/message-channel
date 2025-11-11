@@ -5,11 +5,11 @@ plugins {
 }
 
 android {
-    namespace = "dev.akexorcist.webmessage"
+    namespace = "dev.akexorcist.webmessaging"
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "dev.akexorcist.webmessage"
+        applicationId = "dev.akexorcist.webmessaging"
         minSdk = 29
         targetSdk = 36
         versionCode = 1

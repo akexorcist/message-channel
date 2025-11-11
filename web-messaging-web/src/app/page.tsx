@@ -1,5 +1,5 @@
-import MessageChannelDemo from '@/components/MessageChannelDemo';
+import WebMessagingDemo from '@/components/WebMessagingDemo';
 
 export default function Home() {
-  return <MessageChannelDemo />;
+  return <WebMessagingDemo />;
 }

@@ -1,6 +1,6 @@
 # Web Message Android
 
-A modern Android application that demonstrates bidirectional communication between Android and web content using the WebView WebMessage API. Built with Jetpack Compose and modern Android development practices.
+A modern Android application that demonstrates bidirectional communication between Android and web content using the Web Messaging API. Built with Jetpack Compose and modern Android development practices.
 
 ## How it works
 
@@ -8,8 +8,8 @@ The app consists of a single screen with a `WebView` and a text input field. You
 
 ### Key Components
 
-*   **`WebMessageWebView`**: A composable that wraps the Android `WebView` and provides a simple API for sending and receiving messages.
-*   **`WebMessageState`**: A state holder that manages the communication between the Android app and the `WebView`.
+*   **`WebMessagingWebView`**: A composable that wraps the Android `WebView` and provides a simple API for sending and receiving messages.
+*   **`WebMessagingState`**: A state holder that manages the communication between the Android app and the `WebView`.
 *   **`MainActivity`**: The main activity of the app, which sets up the UI and handles the user's interactions.
 
 ## How to run the project

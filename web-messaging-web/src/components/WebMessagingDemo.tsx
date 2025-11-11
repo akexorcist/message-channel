@@ -1,23 +1,25 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { useMessageChannel } from "@/hooks/useMessageChannel";
 
-export default function MessageChannelDemo() {
-  const { isWebView } = useMessageChannel();
+export default function WebMessagingDemo() {
+  const [isAndroidWebViewAvailable, setAndroidWebViewAvailable] = useState(false);
 
-  const [customMessageType, setCustomMessageType] =
+  const [outgoingMessage, setOutgoingMessage] =
     useState("Hello from web");
   const [messages, setMessages] = useState<string[]>([]);
 
   const sendMessage = (message: String) => {
     if (window.android) {
       console.log("Send message to android");
-      window.android.postMessage(JSON.stringify(message));
+      window.android.postMessage(message);
     }
   };
 
   useEffect(() => {
+    // Determine WebView presence via window.android
+    setAndroidWebViewAvailable(!!window.android);
+
     const onIncomingMessage = (event: MessageEvent) => {
       console.log(`Incoming message: ${event.data}`);
       
@@ -43,7 +45,7 @@ export default function MessageChannelDemo() {
   }, []);
 
   const sendMessageToAndroid = () => {
-    sendMessage(customMessageType);
+    sendMessage(outgoingMessage);
   };
 
   return (
@@ -52,10 +54,10 @@ export default function MessageChannelDemo() {
         {/* Header */}
         <div className="text-center mb-8">
           <h1 className="text-2xl md:text-4xl font-bold text-gray-900 mt-4 mb-2">
-            Message Channel Demo
+            Web Messaging Demo
           </h1>
           <p className="text-sm md:text-lg text-gray-600">
-            Communication between web and WebView
+            Communication between web and Android WebView using Web Messaging API
           </p>
         </div>
 
@@ -63,19 +65,19 @@ export default function MessageChannelDemo() {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
           <div className="bg-white rounded-xl shadow-lg p-4">
             <h3 className="text-base font-semibold text-gray-800 mb-2">
-              Web Browser Status
+              Status
             </h3>
             <div className="space-y-3">
               <div className="flex items-center justify-between">
-                <span className="text-gray-600">WebView</span>
+                <span className="text-gray-600">Android WebView</span>
                 <span
                   className={`px-2 py-0.5 rounded-full text-xs font-medium ${
-                    isWebView
+                    isAndroidWebViewAvailable
                       ? "bg-green-100 text-green-800"
                       : "bg-red-100 text-red-800"
                   }`}
                 >
-                  {isWebView ? "Yes" : "No"}
+                  {isAndroidWebViewAvailable ? "Yes" : "No"}
                 </span>
               </div>
             </div>
@@ -85,13 +87,13 @@ export default function MessageChannelDemo() {
         {/* Custom Messages */}
         <div className="bg-white rounded-xl shadow-lg p-4 mb-4">
           <h3 className="text-base font-semibold text-gray-800 mb-3">
-            Send message to WebView
+            Send message to Android
           </h3>
           <div className="flex gap-2">
             <input
               type="text"
-              value={customMessageType}
-              onChange={(e) => setCustomMessageType(e.target.value)}
+              value={outgoingMessage}
+              onChange={(e) => setOutgoingMessage(e.target.value)}
               className="flex-1 px-2 py-1.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-xs"
               placeholder="e.g., custom_event"
             />
@@ -150,3 +152,5 @@ export default function MessageChannelDemo() {
     </div>
   );
 }
+
+

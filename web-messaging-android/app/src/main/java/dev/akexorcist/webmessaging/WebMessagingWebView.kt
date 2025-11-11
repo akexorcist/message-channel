@@ -1,6 +1,5 @@
-package dev.akexorcist.webmessage
+package dev.akexorcist.webmessaging
 
-import android.annotation.SuppressLint
 import android.net.Uri
 import android.util.Log
 import android.webkit.WebChromeClient
@@ -20,30 +19,29 @@ import androidx.webkit.WebMessageCompat
 import androidx.webkit.WebViewCompat
 import androidx.webkit.WebViewFeature
 
-private const val TAG = "WebMessageWebView"
+private const val TAG = "WebMessagingWebView"
 
-sealed interface WebMessageErrorReason {
+sealed interface WebMessagingErrorReason {
     data class UnavailableMessage(
         val source: Uri,
-    ) : WebMessageErrorReason
+    ) : WebMessagingErrorReason
 
     data class UnsupportedFeature(
         val feature: String
-    ) : WebMessageErrorReason
+    ) : WebMessagingErrorReason
 
-    data object UnavailableUrl : WebMessageErrorReason
+    data object UnavailableUrl : WebMessagingErrorReason
 }
 
-@SuppressLint("SetJavaScriptEnabled")
 @Composable
-fun WebMessageWebView(
+fun WebMessagingWebView(
     modifier: Modifier = Modifier,
-    state: WebMessageState,
+    state: WebMessagingState,
     configWebView: WebView.() -> Unit = {},
     allowedOriginRules: Set<String> = setOf("*"),
     jsObjectName: String = "android",
     onMessageReceived: (String) -> Unit,
-    onError: (WebMessageErrorReason) -> Unit,
+    onError: (WebMessagingErrorReason) -> Unit,
 ) {
     val context = LocalContext.current
     var currentUrl: String? by remember { mutableStateOf(null) }
@@ -60,14 +58,14 @@ fun WebMessageWebView(
                 val data = message.data
                     ?: run {
                         Log.w(TAG, "Unavailable message")
-                        onError(WebMessageErrorReason.UnavailableMessage(sourceOrigin))
+                        onError(WebMessagingErrorReason.UnavailableMessage(sourceOrigin))
                         return@addWebMessageListener
                     }
                 onMessageReceived(data)
             }
         } else {
             Log.w(TAG, "WEB_MESSAGE_LISTENER is not supported")
-            onError(WebMessageErrorReason.UnsupportedFeature(WebViewFeature.WEB_MESSAGE_LISTENER))
+            onError(WebMessagingErrorReason.UnsupportedFeature(WebViewFeature.WEB_MESSAGE_LISTENER))
         }
 
 
@@ -87,7 +85,7 @@ fun WebMessageWebView(
     LaunchedEffect(state.currentData.value) {
         val message = state.currentData.value?.message ?: return@LaunchedEffect
         val origin = currentUrl?.toUri() ?: run {
-            onError(WebMessageErrorReason.UnavailableUrl)
+            onError(WebMessagingErrorReason.UnavailableUrl)
             return@LaunchedEffect
         }
         val webMessage = WebMessageCompat(message)
@@ -95,7 +93,7 @@ fun WebMessageWebView(
             WebViewCompat.postWebMessage(webView, webMessage, origin)
         } else {
             Log.w(TAG, "POST_WEB_MESSAGE is not supported")
-            onError(WebMessageErrorReason.UnsupportedFeature(WebViewFeature.POST_WEB_MESSAGE))
+            onError(WebMessagingErrorReason.UnsupportedFeature(WebViewFeature.POST_WEB_MESSAGE))
             return@LaunchedEffect
         }
         state.clearMessage()

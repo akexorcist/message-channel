@@ -1,4 +1,4 @@
-package dev.akexorcist.webmessage.ui.theme
+package dev.akexorcist.webmessaging.ui.theme
 
 import androidx.compose.ui.graphics.Color
 

@@ -1,4 +1,4 @@
-package dev.akexorcist.webmessage
+package dev.akexorcist.webmessaging
 
 import android.annotation.SuppressLint
 import android.os.Bundle
@@ -34,14 +34,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
-import dev.akexorcist.webmessage.ui.theme.WebMessageTheme
+import dev.akexorcist.webmessaging.ui.theme.WebMessagingTheme
 import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContent {
-            WebMessageTheme {
+            WebMessagingTheme {
                 MainRoute()
             }
         }
@@ -50,7 +50,7 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 fun MainRoute() {
-    val webMessageState = rememberWebMessageState()
+    val webMessagingState = rememberWebMessagingState()
     val coroutineScope = rememberCoroutineScope()
     val snackbarHostState = remember { SnackbarHostState() }
     var message by remember { mutableStateOf("Hello from Android") }
@@ -73,7 +73,7 @@ fun MainRoute() {
                 )
                 IconButton(onClick = {
                     coroutineScope.launch {
-                        webMessageState.sendMessage(message)
+                        webMessagingState.sendMessage(message)
                     }
                 }) {
                     Icon(
@@ -86,7 +86,7 @@ fun MainRoute() {
     ) { paddingValues ->
         MainScreen(
             modifier = Modifier.padding(paddingValues),
-            state = webMessageState,
+            state = webMessagingState,
             onMessageReceived = { receivedMessage ->
                 coroutineScope.launch {
                     snackbarHostState.showSnackbar(
@@ -105,7 +105,7 @@ private const val TAG = "MainScreen"
 @Composable
 fun MainScreen(
     modifier: Modifier = Modifier,
-    state: WebMessageState,
+    state: WebMessagingState,
     onMessageReceived: (String) -> Unit,
 ) {
     Column(
@@ -113,7 +113,7 @@ fun MainScreen(
             .fillMaxSize()
             .padding(16.dp),
     ) {
-        WebMessageWebView(
+        WebMessagingWebView(
             modifier = Modifier
                 .fillMaxSize()
                 .clip(RoundedCornerShape(8.dp))
