@@ -12,6 +12,8 @@ The app consists of a single screen with a `WebView` and a text input field. You
 *   **`WebMessagingState`**: A state holder that manages the communication between the Android app and the `WebView`.
 *   **`MainActivity`**: The main activity of the app, which sets up the UI and handles the user's interactions.
 
+To change target URL, go to [WebMessagingWebView.kt](./app/src/main/java/dev/akexorcist/webmessaging/WebMessagingWebView.kt) to change the value in `TARGET_URL` (default is `http://10.0.2.2:3000`)
+
 ## How to run the project
 
 1.  Clone the repository.

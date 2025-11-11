@@ -19,6 +19,7 @@ import androidx.webkit.WebMessageCompat
 import androidx.webkit.WebViewCompat
 import androidx.webkit.WebViewFeature
 
+private const val TARGET_URL = "http://10.0.2.2:3000"
 private const val TAG = "WebMessagingWebView"
 
 sealed interface WebMessagingErrorReason {
@@ -78,7 +79,7 @@ fun WebMessagingWebView(
         }
 
         webView.webChromeClient = WebChromeClient()
-        webView.loadUrl("http://192.168.86.212:3000/")
+        webView.loadUrl(TARGET_URL)
         webView
     }
 
