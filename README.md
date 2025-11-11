@@ -4,8 +4,8 @@ Demo project for communication between Android's WebView and Web app using Web M
 
 ## Project Structure
 
-- **[web-message-android](./web-message-android/README.md)** - Android app with WebView integration
-- **[web-message-web](./web-message-web/README.md)** - Next.js web application
+- **[web-message-android](./web-messaging-android/README.md)** - Android app with WebView integration
+- **[web-message-web](./web-messaging-web/README.md)** - Next.js web application
 
 For detailed setup and usage instructions, please refer to each platform's README.
 
